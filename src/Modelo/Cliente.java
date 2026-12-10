@@ -14,7 +14,6 @@ public class Cliente {
     private String name;
     private String phone;
     private String gmail;
-
     public Cliente(int id, int cedula, String name, String phone, String gmail) {
         this.id = id;
         this.cedula = cedula;
