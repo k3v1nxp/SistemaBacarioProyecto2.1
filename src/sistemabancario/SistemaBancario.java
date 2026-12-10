@@ -4,6 +4,10 @@
  */
 package sistemabancario;
 
+import Controlador.ControladorOperaciones;
+import Modelo.GestorMovimiento;
+import Vista.VistaOperaciones;
+import javax.swing.SwingUtilities;
 /**
  *
  * @author 09092026
@@ -14,7 +18,13 @@ public class SistemaBancario {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        // TODO code application logic here
+            SwingUtilities.invokeLater(() -> {
+            VistaOperaciones vista = new VistaOperaciones();
+            new ControladorOperaciones(vista, new GestorMovimiento());
+            vista.setLocationRelativeTo(null);
+            vista.setVisible(true);
+        });
+    }       // TODO code application logic here
     }
     
-}
+
