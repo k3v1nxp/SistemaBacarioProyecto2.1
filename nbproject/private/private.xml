@@ -2,21 +2,6 @@
 <project-private xmlns="http://www.netbeans.org/ns/project-private/1">
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
-        <group>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/sistemabancario/SistemaBancario.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/Modelo/Cliente.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/Modelo/Cuenta.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/Modelo/Movimiento.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/Modelo/Procesos.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/Modelo/State.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/Modelo/Type_Motion.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/Modelo/State_Motion.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/Conexion/Conexion.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/DAOs/CuentaDAO.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/DAOs/ClienteDAO.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/Modelo/Gestor_Cliente.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/Modelo/GestorCuenta.java</file>
-            <file>file:/C:/Users/09092026/OneDrive/Desktop/TrabajosClase/SistemaBancario/src/DAOs/MovimientoDAO.java</file>
-        </group>
+        <group/>
     </open-files>
 </project-private>

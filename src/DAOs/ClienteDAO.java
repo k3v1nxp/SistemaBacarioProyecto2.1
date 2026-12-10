@@ -14,16 +14,17 @@ import java.util.List;
 
 public class ClienteDAO {
 
-    public boolean existeCedula(int cedula, Integer excluirId) throws SQLException {
+
+    public boolean existeIdentificacion(int cedula, Integer excluirId) throws SQLException {
         boolean excluir = excluirId != null && excluirId > 0;
         String sql = excluir
-                ? "SELECT COUNT(*) FROM clientes WHERE cedula = ? AND id_cliente <> ?"
-                : "SELECT COUNT(*) FROM clientes WHERE cedula = ?";
+                ? "SELECT COUNT(*) FROM clientes WHERE identificacion = ? AND id_cliente <> ?"
+                : "SELECT COUNT(*) FROM clientes WHERE identificacion = ?";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, cedula);
+            ps.setString(1, String.valueOf(cedula));
             if (excluir) {
                 ps.setInt(2, excluirId);
             }
@@ -38,12 +39,12 @@ public class ClienteDAO {
     }
 
     public boolean registrar(Cliente cliente) throws SQLException {
-        String sql = "INSERT INTO clientes (cedula, nombre, telefono, correo) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO clientes (identificacion, nombre, telefono, correo) VALUES (?, ?, ?, ?)";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, cliente.getCedula());
+            ps.setString(1, String.valueOf(cliente.getCedula()));
             ps.setString(2, cliente.getName() != null ? cliente.getName().trim() : "");
             ps.setString(3, cliente.getPhone() != null ? cliente.getPhone().trim() : "");
             ps.setString(4, cliente.getGmail() != null ? cliente.getGmail().trim() : "");
@@ -57,9 +58,9 @@ public class ClienteDAO {
         boolean tieneFiltro = filtro != null && !filtro.trim().isEmpty();
 
         String sql = tieneFiltro
-                ? "SELECT id_cliente, cedula, nombre, telefono, correo FROM clientes "
-                  + "WHERE CAST(cedula AS CHAR) LIKE ? OR nombre LIKE ? ORDER BY id_cliente ASC"
-                : "SELECT id_cliente, cedula, nombre, telefono, correo FROM clientes ORDER BY id_cliente ASC";
+                ? "SELECT id_cliente, identificacion, nombre, telefono, correo FROM clientes "
+                  + "WHERE identificacion LIKE ? OR nombre LIKE ? ORDER BY id_cliente ASC"
+                : "SELECT id_cliente, identificacion, nombre, telefono, correo FROM clientes ORDER BY id_cliente ASC";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -72,9 +73,10 @@ public class ClienteDAO {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
+                    int cedulaNum = parsearCedula(rs.getString("identificacion"));
                     Cliente c = new Cliente(
                             rs.getInt("id_cliente"),
-                            rs.getInt("cedula"),
+                            cedulaNum,
                             rs.getString("nombre"),
                             rs.getString("telefono"),
                             rs.getString("correo")
@@ -87,13 +89,13 @@ public class ClienteDAO {
     }
 
     public boolean modificar(Cliente cliente) throws SQLException {
-        String sql = "UPDATE clientes SET cedula = ?, nombre = ?, telefono = ?, correo = ? "
+        String sql = "UPDATE clientes SET identificacion = ?, nombre = ?, telefono = ?, correo = ? "
                    + "WHERE id_cliente = ?";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, cliente.getCedula());
+            ps.setString(1, String.valueOf(cliente.getCedula()));
             ps.setString(2, cliente.getName() != null ? cliente.getName().trim() : "");
             ps.setString(3, cliente.getPhone() != null ? cliente.getPhone().trim() : "");
             ps.setString(4, cliente.getGmail() != null ? cliente.getGmail().trim() : "");
@@ -128,6 +130,17 @@ public class ClienteDAO {
 
             ps.setInt(1, idCliente);
             return ps.executeUpdate() == 1;
+        }
+    }
+
+    private int parsearCedula(String valor) {
+        if (valor == null) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(valor.trim());
+        } catch (NumberFormatException e) {
+            return 0;
         }
     }
 }

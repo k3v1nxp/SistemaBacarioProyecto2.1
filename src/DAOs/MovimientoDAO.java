@@ -21,7 +21,8 @@ import java.util.List;
 
 public class MovimientoDAO {
 
-    public boolean registrarMovimiento(
+   public void registrarMovimiento(
+            Connection con,
             Integer cuentaOrigen,
             Integer cuentaDestino,
             Type_Motion tipo,
@@ -31,9 +32,7 @@ public class MovimientoDAO {
     ) throws SQLException {
         String sql = "{CALL sp_registrar_movimiento(?, ?, ?, ?, ?, ?)}";
 
-        try (Connection con = Conexion.obtenerConexion();
-             CallableStatement cs = con.prepareCall(sql)) {
-
+        try (CallableStatement cs = con.prepareCall(sql)) {
             if (cuentaOrigen != null) {
                 cs.setInt(1, cuentaOrigen);
             } else {
@@ -52,39 +51,53 @@ public class MovimientoDAO {
             cs.setString(6, detalle != null ? detalle.trim() : "");
 
             cs.execute();
-            return true;
         }
     }
-    
-    
 
-    public List<Movimiento> consultarPorCuenta(int idCuenta) throws SQLException {
+    public List<Movimiento> consultarMovimientos(String filtroCuenta) throws SQLException {
         List<Movimiento> movimientos = new ArrayList<>();
-        String sql = "SELECT id_movimiento, cuenta_origen, cuenta_destino, tipo, monto, fecha, estado, detalle "
-                   + "FROM movimientos "
-                   + "WHERE cuenta_origen = ? OR cuenta_destino = ? "
-                   + "ORDER BY fecha DESC, id_movimiento DESC";
+        boolean filtrar = filtroCuenta != null && !filtroCuenta.trim().isEmpty();
+
+        String baseSql = "SELECT m.id_movimiento, m.cuenta_origen, m.cuenta_destino, "
+                       + "co.numero_cuenta AS num_origen, cd.numero_cuenta AS num_destino, "
+                       + "m.tipo, m.monto, m.fecha, m.estado, m.detalle "
+                       + "FROM movimientos m "
+                       + "LEFT JOIN cuentas co ON m.cuenta_origen = co.id_cuenta "
+                       + "LEFT JOIN cuentas cd ON m.cuenta_destino = cd.id_cuenta ";
+
+        String sql = filtrar
+                ? baseSql + "WHERE CAST(m.cuenta_origen AS CHAR) = ? OR CAST(m.cuenta_destino AS CHAR) = ? "
+                        + "OR co.numero_cuenta = ? OR cd.numero_cuenta = ? "
+                        + "ORDER BY m.fecha DESC, m.id_movimiento DESC"
+                : baseSql + "ORDER BY m.fecha DESC, m.id_movimiento DESC";
 
         try (Connection con = Conexion.obtenerConexion();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, idCuenta);
-            ps.setInt(2, idCuenta);
+            if (filtrar) {
+                String valor = filtroCuenta.trim();
+                ps.setString(1, valor);
+                ps.setString(2, valor);
+                ps.setString(3, valor);
+                ps.setString(4, valor);
+            }
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Movimiento movimiento = new Movimiento();
                     movimiento.setId(rs.getInt("id_movimiento"));
 
-                    int origenId = rs.getInt("cuenta_origen");
-                    movimiento.setO_account(rs.wasNull() ? null : String.valueOf(origenId));
+                    String numOrigen = rs.getString("num_origen");
+                    int idOrigen = rs.getInt("cuenta_origen");
+                    movimiento.setO_account(numOrigen != null ? numOrigen : (rs.wasNull() ? null : String.valueOf(idOrigen)));
 
-                    int destinoId = rs.getInt("cuenta_destino");
-                    movimiento.setD_account(rs.wasNull() ? null : String.valueOf(destinoId));
+                    String numDestino = rs.getString("num_destino");
+                    int idDestino = rs.getInt("cuenta_destino");
+                    movimiento.setD_account(numDestino != null ? numDestino : (rs.wasNull() ? null : String.valueOf(idDestino)));
 
                     String tipoTexto = rs.getString("tipo");
                     if (tipoTexto != null && !tipoTexto.isBlank()) {
-                        movimiento.setTipo(Type_Motion.valueOf(tipoTexto));
+                        movimiento.setTipo(Type_Motion.valueOf(tipoTexto.trim().toUpperCase()));
                     }
 
                     movimiento.setMonto(rs.getBigDecimal("monto"));
@@ -96,7 +109,7 @@ public class MovimientoDAO {
 
                     String estadoTexto = rs.getString("estado");
                     if (estadoTexto != null && !estadoTexto.isBlank()) {
-                        movimiento.setState(State_Motion.valueOf(estadoTexto));
+                        movimiento.setState(State_Motion.valueOf(estadoTexto.trim().toUpperCase()));
                     }
 
                     movimiento.setDetalle(rs.getString("detalle"));
@@ -105,15 +118,5 @@ public class MovimientoDAO {
             }
         }
         return movimientos;
-    }
-
-    public boolean actualizarSaldoCuenta(Connection con, int idCuenta, BigDecimal nuevoSaldo) throws SQLException {
-        String sql = "UPDATE cuentas SET saldo = ? WHERE id_cuenta = ?";
-
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setBigDecimal(1, nuevoSaldo);
-            ps.setInt(2, idCuenta);
-            return ps.executeUpdate() == 1;
-        }
     }
 }

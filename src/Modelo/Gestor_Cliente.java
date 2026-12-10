@@ -9,8 +9,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class Gestor_Cliente {
-
-    private final ClienteDAO clienteDAO;
+private final ClienteDAO clienteDAO;
 
     public Gestor_Cliente() {
         this.clienteDAO = new ClienteDAO();
@@ -84,11 +83,11 @@ public class Gestor_Cliente {
         }
 
         if (cliente.getCedula() <= 0) {
-            return "La cédula debe ser un número mayor que cero.";
+            return "La identificación debe ser un número mayor que cero.";
         }
 
-        if (clienteDAO.existeCedula(cliente.getCedula(), excluirId)) {
-            return "Ya existe un cliente registrado con esa cédula.";
+        if (clienteDAO.existeIdentificacion(cliente.getCedula(), excluirId)) {
+            return "Ya existe un cliente registrado con esa identificación.";
         }
 
         String nombre = cliente.getName() != null ? cliente.getName().trim() : "";

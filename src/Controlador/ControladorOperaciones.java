@@ -16,7 +16,7 @@ import javax.swing.table.DefaultTableModel;
 
 public class ControladorOperaciones {
 
-    private final VistaOperaciones vista;
+   private final VistaOperaciones vista;
     private final GestorMovimiento gestor;
 
     public ControladorOperaciones(VistaOperaciones vista, GestorMovimiento gestor) {
@@ -65,15 +65,15 @@ public class ControladorOperaciones {
 
     private void ejecutarOperacion() {
         try {
-            String tipoTexto = vista.cmbTipo.getSelectedItem().toString().trim().toUpperCase();
-            Type_Motion tipo = Type_Motion.valueOf(tipoTexto);
-            BigDecimal monto = new BigDecimal(vista.txtMonto.getText().trim());
-            String detalle = vista.txtDetalle.getText().trim();
-
-            if (monto.compareTo(BigDecimal.ZERO) <= 0) {
-                JOptionPane.showMessageDialog(vista, "El monto debe ser mayor que cero.", "Validación", JOptionPane.WARNING_MESSAGE);
+            Object tipoObj = vista.cmbTipo.getSelectedItem();
+            if (tipoObj == null) {
+                JOptionPane.showMessageDialog(vista, "Seleccione un tipo de operación.", "Validación", JOptionPane.WARNING_MESSAGE);
                 return;
             }
+
+            Type_Motion tipo = Type_Motion.valueOf(tipoObj.toString().trim().toUpperCase());
+            BigDecimal monto = new BigDecimal(vista.txtMonto.getText().trim());
+            String detalle = vista.txtDetalle.getText().trim();
 
             boolean ok = false;
 
@@ -86,36 +86,31 @@ public class ControladorOperaciones {
             } else if (tipo == Type_Motion.TRANSFERENCIA) {
                 int idOrigen = Integer.parseInt(vista.txtOrigen.getText().trim());
                 int idDestino = Integer.parseInt(vista.txtDestino.getText().trim());
-                if (idOrigen == idDestino) {
-                    JOptionPane.showMessageDialog(vista, "La cuenta origen y destino no pueden ser iguales.", "Validación", JOptionPane.WARNING_MESSAGE);
-                    return;
-                }
-                ok = gestor.realizarTransferencia(idOrigen, idDestino, monto, detalle);
+                boolean simularError = vista.chkSimularError.isSelected();
+                ok = gestor.realizarTransferencia(idOrigen, idDestino, monto, detalle, simularError);
             }
 
             JOptionPane.showMessageDialog(
                     vista,
-                    ok ? "Operación ejecutada." : "La operación no se aplicó (revise saldo, estado o datos).",
+                    ok ? "Operación aplicada correctamente." : "Operación rechazada (revise saldo o estado de la cuenta).",
                     "Resultado",
                     ok ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE
             );
 
-            if (!vista.txtFiltroCuenta.getText().trim().isEmpty()) {
-                cargarHistorial();
-            }
+            cargarHistorial();
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(vista, "Ingrese IDs enteros válidos y un monto numérico.", "Formato inválido", JOptionPane.ERROR_MESSAGE);
         } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(vista, "Tipo de operación no válido.", "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(vista, ex.getMessage(), "Validación", JOptionPane.WARNING_MESSAGE);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(vista, "Error al ejecutar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(vista, "Error al ejecutar la operación: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     public void cargarHistorial() {
+        String filtro = vista.txtFiltroCuenta.getText().trim();
         try {
-            int idCuenta = Integer.parseInt(vista.txtFiltroCuenta.getText().trim());
-            List<Movimiento> movimientos = gestor.obtenerMovimientosPorCuenta(idCuenta);
+            List<Movimiento> movimientos = gestor.obtenerMovimientos(filtro);
 
             SwingUtilities.invokeLater(() -> {
                 DefaultTableModel modelo = (DefaultTableModel) vista.tblMovimientos.getModel();
@@ -133,8 +128,8 @@ public class ControladorOperaciones {
                     });
                 }
             });
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(vista, "Ingrese un ID de cuenta válido para consultar el historial.", "Filtro", JOptionPane.WARNING_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(vista, "Error al consultar el historial: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }
